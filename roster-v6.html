@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>地下層主｜角色卡池改版報告（第 6 版）</title>
+<style>
+:root{--bg:#0e111d;--card:#1b2136;--line:#36406a;--text:#f4f1e6;--dim:#a2a9c8;--gold:#ffd45e;--green:#8ff0a4;--red:#ff8a80;--blue:#7fe3ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.75 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 80px}
+h1{font-size:28px;color:var(--gold);margin:12px 0 4px}
+h2{font-size:22px;color:var(--gold);margin:44px 0 10px;padding-top:14px;border-top:2px solid var(--line)}
+h3{font-size:18px;color:var(--green);margin:24px 0 8px}
+p{margin:8px 0}
+ul,ol{margin:8px 0;padding-left:22px}
+li{margin:5px 0}
+.sub{color:var(--dim);font-size:15px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:12px 14px;margin:14px 0}
+.card b{color:var(--gold)}
+.warn{border-color:#a83a4a}.warn b{color:var(--red)}
+.ok{border-color:#2f8a4e}.ok b{color:var(--green)}
+.q{border-color:var(--gold)}
+nav a{display:inline-block;color:var(--dim);margin:0 10px 4px 0;font-size:15px}
+a{color:var(--green)}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
+th,td{border:1px solid var(--line);padding:5px 7px;text-align:center}
+th{background:#242b47;color:var(--gold);font-weight:600}
+td:first-child,th:first-child{text-align:left}
+.good{color:var(--green)}.bad{color:var(--red)}
+img{image-rendering:pixelated;display:block}
+.ch{display:flex;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-left-width:6px;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:15px;line-height:1.55}
+.ch .pic{flex:0 0 96px;display:flex;justify-content:center;align-items:flex-end;min-height:72px}
+.ch b{font-size:17px;color:var(--text)}
+.ch.N{border-left-color:#b9b4a6}.ch.R{border-left-color:#5aa7ff}.ch.SR{border-left-color:#c58bff}.ch.SSR{border-left-color:#ffd45e}
+.rk{font-size:12px;font-weight:700;padding:0 6px;border-radius:4px;color:#14121c}
+.rk.N{background:#b9b4a6}.rk.R{background:#5aa7ff}.rk.SR{background:#c58bff}.rk.SSR{background:#ffd45e}
+.ro{color:var(--dim);font-size:13px}
+.re{font-size:12px;color:var(--red);border:1px solid var(--red);border-radius:4px;padding:0 4px}
+.k{display:inline-block;font-size:12px;color:#14121c;background:var(--blue);border-radius:4px;padding:0 5px;margin-right:6px}
+.row{display:flex;gap:8px;margin:10px 0}
+.row div{flex:1;background:var(--card);border:2px solid var(--line);border-radius:8px;padding:8px;text-align:center;font-size:14px}
+.row b{display:block;color:var(--gold);font-size:16px}
+</style>
+</head>
+<body>
+<main>
+<h1>角色卡池改版報告</h1>
+<p class="sub">第 6 版・2026-12-29・還沒動工，等你確認</p>
+<nav><a href="#sum">結論</a><a href="#form">站位</a><a href="#role">定位</a><a href="#rar">稀有度</a><a href="#bal">平衡</a><a href="#list">40 個角色</a><a href="#gacha">抽卡</a><a href="#risk">風險</a><a href="#ask">要你決定</a></nav>
+
+<h2 id="sum">1. 結論先講</h2>
+<div class="card ok">
+<p><b>這個方向做得起來</b>，而且比你上次否決的「抽角色」好，因為這次每個角色有自己的招式、被動和站位，抽到新角色會改變隊伍怎麼打。</p>
+</div>
+<ul>
+<li>職業拿掉。40 個角色，各有<b>定位、一招招式、一個被動</b>。</li>
+<li>幸運女神改成抽角色。原本 22 個全隊祝福不丟，改寫成角色的被動。</li>
+<li>上場 4 人。<b>坦和鬥站前排，射、法、輔站後排</b>。怪只打前排，前排倒光才輪到後排。</li>
+<li>稀有度 N / R / SR / SSR。抽到重複的升星，最高五星。</li>
+<li>裝備照舊用金幣買和強化。</li>
+</ul>
+<div class="card warn">
+<p><b>我算過之後改掉的一件事：</b>稀有度之間的數值差距必須很小。我原本想讓 SSR 的數值是 N 的 1.35 倍，用模型一算，只要 1.22 倍就會讓原本打不過的魔王變成穩贏（見第 4 節）。所以高稀有度強在<b>招式和被動比較特別</b>，不是數字大很多。</p>
+</div>
+<div class="card warn">
+<p><b>兩個你要知道的限制：</b></p>
+<p>一、素材包只有 33 個可用的角色圖，40 個角色裡有 <b>7 個要用換色</b>（下面標了「換色」）。我會先找風格相近的免費素材來補，找不到才換色。</p>
+<p>二、同一張圖會同時是你的夥伴和地城裡的怪（例如哥布林）。夥伴會拿武器、腳下有藍圈來區分。</p>
+</div>
+
+<h2 id="form">2. 站位：隊伍怎麼變得有意義</h2>
+<p>規則只有三條：</p>
+<ol>
+<li>每個角色的定位決定他站前排還是後排，玩家不用手動排。</li>
+<li>怪的單體攻擊只打前排，有「嘲諷」的坦優先。前排全倒，後排才會被打。</li>
+<li>範圍攻擊（魔王震地、之後新增的幾種怪）打全隊，後排也躲不掉。</li>
+</ol>
+<p>所以法師可以傷害高、血很薄，因為有人擋著。沒人擋，他幾下就倒。</p>
+
+<h3>用模型算出來的結果</h3>
+<p class="sub">簡化模型：第一章、全員同等級、同樣裝備，看全滅前能打掉魔王多少血。100% 代表打贏。這是紙上估算，動工後會用遊戲本身的模擬重跑。</p>
+<table>
+<tr><th>隊伍</th><th>Lv5</th><th>Lv7</th><th>Lv9</th></tr>
+<tr><td>坦 鬥 射 輔</td><td>61%</td><td class="good">100%</td><td class="good">100%</td></tr>
+<tr><td>坦 射 射 輔</td><td>66%</td><td class="good">100%</td><td class="good">100%</td></tr>
+<tr><td>坦 鬥 法 輔</td><td>57%</td><td>85%</td><td class="good">100%</td></tr>
+<tr><td>坦 鬥 射 法</td><td>44%</td><td>64%</td><td>85%</td></tr>
+<tr><td>坦 坦 鬥 鬥</td><td>53%</td><td>76%</td><td class="good">100%</td></tr>
+<tr><td>鬥 鬥 射 法（沒有坦）</td><td>36%</td><td>54%</td><td>70%</td></tr>
+<tr><td>射 射 法 法（沒有前排）</td><td>32%</td><td>47%</td><td>65%</td></tr>
+<tr><td>法 法 法 法</td><td class="bad">24%</td><td class="bad">34%</td><td class="bad">44%</td></tr>
+</table>
+<p>看得出三件事：</p>
+<ul>
+<li><b>沒有前排的隊伍明顯比較差</b>，站位是有用的。這是我們要的。</li>
+<li><b>四個法師最差</b>。法師的範圍傷害對單隻魔王沒用，他們強在清前四層。這個差異我想保留：清小怪靠法，打王靠射和鬥。</li>
+<li><b>輔助在第一版數字下太強</b>（有輔助的隊伍全部排在前面）。所以下面角色表裡的治療量已經比模型用的砍了一半左右，動工後還要再量。</li>
+</ul>
+
+<h2 id="role">3. 五種定位</h2>
+<p class="sub">一級、N 卡、沒有裝備時的基本數字。前四種沿用現在四個職業的數值，輔是新的。</p>
+<table>
+<tr><th>定位</th><th>站位</th><th>生命</th><th>攻擊</th><th>出手</th><th>特點</th></tr>
+<tr><td>坦</td><td>前</td><td>130</td><td>7</td><td>0.9 秒</td><td>減傷 20%，怪優先打他</td></tr>
+<tr><td>鬥</td><td>前</td><td>92</td><td>10</td><td>0.7 秒</td><td>近戰輸出，打王主力</td></tr>
+<tr><td>射</td><td>後</td><td>68</td><td>8</td><td>0.5 秒</td><td>單體最高，打王主力</td></tr>
+<tr><td>法</td><td>後</td><td>60</td><td>12</td><td>1.1 秒</td><td>每下濺射全場 50%，清怪最快，最脆</td></tr>
+<tr><td>輔</td><td>後</td><td>78</td><td>6</td><td>0.8 秒</td><td>輸出最低，靠治療、護盾、增益</td></tr>
+</table>
+<p>每個角色在定位的基本數字上做小幅偏移（例如「生命 +8%」），個性主要來自招式和被動。</p>
+
+<h2 id="rar">4. 稀有度與升星</h2>
+<div class="row">
+<div><b>N</b>數值 ×1.00<br>招式 ×1.00</div>
+<div><b>R</b>數值 ×1.05<br>招式 ×1.15</div>
+<div><b>SR</b>數值 ×1.10<br>招式 ×1.30</div>
+<div><b>SSR</b>數值 ×1.16<br>招式 ×1.50</div>
+</div>
+<ul>
+<li><b>升星</b>：抽到重複的角色升一星，每星數值 +4%，最高五星（+16%）。升到二、三、四、五星各需要 1、2、3、4 張重複卡。</li>
+<li>所以<b>五星的 N（×1.16）和剛抽到的 SSR（×1.16）數值一樣</b>。SSR 贏在招式和被動，不花錢的玩家養滿 N 和 R 也打得下去。</li>
+<li>五星之後再抽到的重複卡換成金幣。</li>
+</ul>
+<h3>為什麼差距要這麼小</h3>
+<p>生命和攻擊同時變大，效果是相乘的。用同一支隊伍（坦鬥射法、Lv7）去打第一章魔王：</p>
+<table>
+<tr><th>全隊數值倍率</th><th>×1.00</th><th>×1.10</th><th>×1.22</th><th>×1.35</th></tr>
+<tr><td>打掉魔王的血</td><td>64%</td><td>78%</td><td>99%</td><td class="good">100%</td></tr>
+</table>
+<p>10% 的數值差就是 14% 的進度差。如果 SSR 比 N 多 35%，抽到的人會直接跳過一整章的難度，沒抽到的人會覺得被卡。所以數值差壓在 16% 以內。</p>
+
+<h2 id="bal">5. 平衡怎麼做</h2>
+<p>設計階段先定預算，動工後用模擬去量，不靠感覺。</p>
+<h3>預算</h3>
+<ul>
+<li><b>招式</b>：佔一個角色總輸出的 25% 到 35%。冷卻長的單次威力高，換算成每秒是一樣的。</li>
+<li><b>被動</b>：換算成「全隊戰力」的上限是 N 3%、R 5%、SR 8%、SSR 12%。</li>
+<li><b>同類光環不疊加</b>：兩個「全隊攻擊 +4%」只算最高的那個。不然最佳解會變成塞四個同樣的光環。</li>
+<li><b>控場</b>（暈、凍結）：對魔王只有四成時間，而且結束後 5 秒內不能再被控，避免把魔王鎖到死。</li>
+<li><b>治療</b>：一個輔助能讓全隊多撐的量，目標是和多帶一個坦差不多，不能更多。</li>
+<li><b>金幣類被動</b>（小綠、咬咬）：戰力較低，換來賺得快。這是刻意的取捨。</li>
+</ul>
+<h3>動工後會自動跑的檢查</h3>
+<ol>
+<li>把每個角色輪流換進標準隊伍，量「能打多深」和「打王時間」，同稀有度之間差距要在 ±12% 內。</li>
+<li>沒有前排的隊伍要輸給有前排的。</li>
+<li>五星 N 隊和一星 SSR 隊的進度要接近。</li>
+<li>任何一個角色的輸出不超過全隊的 35%。</li>
+<li>機器人用隨機抽到的角色玩完五章，節奏要維持在現在的水準（約 15 分鐘進第二章）。</li>
+</ol>
+<p class="sub">下面表格裡的數字是設計值。第 1 項檢查沒過的角色我會調到過為止，並把改了什麼列給你。</p>
+
+<h2 id="list">6. 40 個角色</h2>
+<p class="sub">招式的百分比是相對於一下普通攻擊。括號是冷卻時間，戰鬥中自己施放。前排 17 位（坦 8、鬥 9），後排 23 位（射 8、法 8、輔 7）。</p>
+<h3>SSR（5 位）</h3><div class="ch SSR"><div class="pic"><img alt="" style="width:96px;height:108px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAkCAYAAADo6zjiAAAAAXNSR0IArs4c6QAAAbpJREFUWIXtl09qwkAUxr/UopuEHEA0kH0g5ARewYN4C2/gUugVsnOdfUWE0FUhoMEDiG4UQrqQiRM6M++NtXTR/HbGN/O+99cIdHR0dPx3nEcOhWFYc+yKoiDvf33EuR/EcJOKNk5RUyJebAU8mz8XQJYgDMO6KApHVffzpvf7AmTnE8dDVp+a79ykwiHNAQDDadQ6J55TaEsgnIqmexRqYrQCROR+EOO42yptsvkb/CCGSqAfxPj8eCcFkhkAvqcXuKd4vVoqR3K9WpLOAUMP6BpPIEetrPec5V+/CYVz4ei427aaUDynFtIhzY0bkZUBN6lw3N2ez8YDLPaXxs40irreYQmQUTnhXG5qYCsBwK0RszQHSg+zMbDYX5TN2eaeOR2sVayq82w8wCHNlQ143vTYW5IlQFw2nEbI6hPyst+IUAlxk4r3a8kVYBJhEsKBHEMVE8dDNLpqL5WnRKAbRWMTThyv9fnuVO8cuGWEEiRgl8AU8U9gC5BrbgN1jrUHbKLPyz6i0ZUtmJUBm+iF2Gh0ZQlnCbCJSIZzxliC5vWr9JoL5VcyFfLkULYA44+Jah/oZtrGVvAF4rLMOTmYE/EAAAAASUVORK5CYII="></div><div class="tx"><b>葛雷</b> <span class="rk SSR">SSR</span> <span class="ro">坦・前排</span><br><span class="k">招式</span>震地：全場 200%，暈 2.5 秒（每 12 秒）<br><span class="k">被動</span>擋箭牌：隊友受到的範圍傷害，有一半改由他承受</div></div><div class="ch SSR"><div class="pic"><img alt="" style="width:96px;height:108px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAkCAYAAADo6zjiAAAAAXNSR0IArs4c6QAAAatJREFUWIXtVjFuwzAMpIsC/oEfoEKTvXryBwr0AX2Np7ymDyiQD2TK6kxG9QADnYsMhTsUdGiHpGjFQJYcYMiUafFEUSQBHnjggQ3gnBvvZpQzvobQ0y3GJUIhhMy6VlSRGsOFYzvclIBkcF8VAABw6P/Hxg+TvDt3V2QlUqs8wBF4+fgEAICv97dJ9mU909U8wsaAc27EB+favJqNMVj1WAKUMS7U+GHaNYUv69mO8b3xw4yE5En1CJxzY5tX0/ki8Jwl0H9eu8u/3FGIBDj3UyIYfByoHhKQ4uBZXEUxzskakoIQ39HVuJM1I3V/EuhtWD6/P9+mMZa01FQcQsgk9y3vuiTHsqI5ZaZUPEtKTipGW+LuBKJ5IISQ3dJwxIpSNBNq3/vT8Sr4tHkuJsQj0Iz3pyMrS/OScZXAErQa+rKGfVWoI+ppxgGMxWh37thKGMOyOeFg8kCbV3DoC7UAcbDUiygBWna5smyBFk/Ra2jtbGhPSOVYP8CW45R7v/TGRR7UXMJ6gPb2GIgUUjfE6W1SjCgJbVGrHsWqWmBd1Kq3ioDWhKboIf4AkdYr5pMiEsgAAAAASUVORK5CYII="></div><div class="tx"><b>巴爾</b> <span class="rk SSR">SSR</span> <span class="ro">鬥・前排</span><br><span class="k">招式</span>煉獄斬：全場 280% 並點燃，每秒 30%，持續 4 秒（每 10 秒）<br><span class="k">被動</span>殺戮：每打倒一隻怪，本趟攻擊 +4%（最多 +40%）</div></div><div class="ch SSR"><div class="pic"><img alt="" style="width:48px;height:69px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAXCAYAAAAC9s/ZAAAAAXNSR0IArs4c6QAAATFJREFUOI3tk61uwzAUhU+n8c1oLapkUCkoU8hon2CgKLhkIHhSwXhDBwoGGlwUqXuCPEG0oEgGlopsZpWOZGCzFf+VDIzsoOjm3O/+5Ab4199rEntBKR3cGOfc81/HEm/m9z4UGFyIBaCUDqFErcVsCjgQA3CTz6cPD3AOQLwR3OSfBAAAExJMSMt7patro05WSkEpBSYk1qslmJAm5gF+Iwtw9/ndXlnkIISAEILjfoskS3Hcb02sLHLztcw29RhMSCxmU6xXSwBAkqWmQN92VvXN7hAfoaobVHWDvu3Qtx2eX16RZCmqurF8wQ7G0st142WRY7M72AD9PH98MsbT+5sH4pxPLu5gLA3TIMD+J7wOYqd8mz4YUPCUx20B4VMOKXrK4yoa7MaBwCWGTJfiX2nJnQAwJMXqAAAAAElFTkSuQmCC"></div><div class="tx"><b>瘟疫博士</b> <span class="rk SSR">SSR</span> <span class="ro">射・後排</span><br><span class="k">招式</span>瘟疫瓶：全場中毒，每秒 40%，持續 6 秒（每 10 秒）<br><span class="k">被動</span>弱點：全隊對中毒的怪傷害 +15%</div></div><div class="ch SSR"><div class="pic"><img alt="" style="width:48px;height:69px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAXCAYAAAAC9s/ZAAAAAXNSR0IArs4c6QAAAK9JREFUOI1jYBgFo4CBgRHGUFJS+k+Kxnv37jEyMDAwsCAL2nKbEKX58NczcDYTKbZiAyy4JBz+/MDtAmIMYGBgYOhmfIMhVvpfBIVPsRfwGnD57GaGy2c3o/BJMoAYgDcMdI19MfilDESGwQEWDowAK/0vwnCAhYM4A9ANwaaZgQGalGHJGFdKdPjzA6758Ncz8GSM4gJiNGMDLMgKcQFkucNocnADmn9ewWkAPgAAmGU0Q+IJwjMAAAAASUVORK5CYII="></div><div class="tx"><b>莫提斯</b> <span class="rk SSR">SSR</span> <span class="ro">法・後排</span><br><span class="k">招式</span>亡者大軍：召喚 2 隻骷髏在前排擋怪 10 秒（每 14 秒）<br><span class="k">被動</span>收魂：場上每死一隻怪，全隊招式冷卻 -0.5 秒</div></div><div class="ch SSR"><div class="pic"><img alt="" style="width:48px;height:48px;filter:hue-rotate(40deg) saturate(1.25)" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAANlJREFUOI3tkjEKwkAQRZ9iISjEJo2IxRaiiDdQ8AAWFkJCzmBtK/ZeJGBh4SEETSmIgVT2HiE2zrpJNhB7fzf7583Oh4G/ar80K6VSs06SpNao0ijNAPewB8DQewJQz4NKqTS+XYhvF+tQAUUNs8GEolcTgOu6DUB71rHGskYQ+BHurNDA2+pI9bwpsCiIRgTRKFObygzIw1VUiOBPJ8B3/X3//HEcXc/LNvCnE51N1HUduq6TqUs3MOFNawzAcbHS/vJ0KETQG+R/NkHxzDdR6Smb1ygDbG9vtoFL7Nt7JFcAAAAASUVORK5CYII="></div><div class="tx"><b>芙蕾</b> <span class="rk SSR">SSR</span> <span class="ro">輔・後排</span> <span class="re">換色</span><br><span class="k">招式</span>神恩：全隊回復 20%，並在 3 秒內不會倒下（每 15 秒）<br><span class="k">被動</span>幸運：每趟第一次有人要倒下時，改為留下 1 點生命</div></div><h3>SR（11 位）</h3><div class="ch SR"><div class="pic"><img alt="" style="width:48px;height:84px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAcCAYAAABoMT8aAAAAAXNSR0IArs4c6QAAARVJREFUOI3tlLFKA0EQhr+VVNaS9sjAVaYRtE8R4SrxIUSfwMInsEhrYcRHsAjBIqCFb2BjPWArlmK7Ng7s7u1uBEmXv5nb2d1///lnONhiC3D2ISI+d0BVXS4fEYiIX42HAOxNvqMDhzdfVRJnl7u3DwByRDWSgaq6Drwd6MCvxkM+X3Z7aoolGEIfTIkpCxGqGaSbp48PANza+jfORg0A7f5RXEJJ2uvdU7SeZpSqqisSABycH/dyz9dnkZKdGkGoxOL06j7aX0uwDpsnMB8smgeGqolpJwDa5fxvBLkOzEYN7XJeH6Tcq4bLDGmPIPdyqGCR5P7dhWIJ74lZzclFNM5FArscGmWzn+Z7EBGf+7WV8gA/SiplHc86txgAAAAASUVORK5CYII="></div><div class="tx"><b>亞瑟</b> <span class="rk SR">SR</span> <span class="ro">坦・前排</span><br><span class="k">招式</span>聖盾：全隊得到 18% 生命的護盾，持續 4 秒（每 12 秒）<br><span class="k">被動</span>堡壘：他站著時，後排受到的範圍傷害 -30%</div></div><div class="ch SR"><div class="pic"><img alt="" style="width:96px;height:108px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAkCAYAAADo6zjiAAAAAXNSR0IArs4c6QAAAaNJREFUWIXtVbtqw0AQnISA1apw6UagIqW4zj+QFG4FIb+Q2sTgOpCQ2r8QDGpdOD+g7lAZiEBNigRUqJUqpzAnZFm+3Tvl0Wga+fZOO+Pd2RMwYMCAAf+MM9sXPc/bndrLsoyd98KW/PLBr9dvyxTz7QQb6ewDS+y4IowroMhnojyIP19/YL6dHKw5Iqxa0K7ATJTYSKcWxSW3EqDrfRcoIVYeCKcCIvAhk1R7LoolmctKgIIIfCxW63r9eHcDAAcxCucmhKbl57zDroDnebtwKo7KGk7F0dlmjGoDS4Ai74IIfG2MEkC2oEneTCyTFE8vrwBAPnUgx1AJUOTKYF2iurBYrbWjqBXQJgf2/zyKZWfv24hi+TP3gEzSWoQIfESxZM04B8b3gExSsvzNCyqC/sPEEtAkonrePtN7CgCQVy7Ac7y1AI6I+9srKwHkFFhlbaGXB1zX7UVeFIV2nxRAJegLowqMnRHyssLYGbEJ3j+/tPtsEypSE3IO2ALyskJeVvXvPxcA/E4VWCZUPsjLijRl0zMcA7M+x+3Yqbk2OavwDfQmtc3Oqe+3AAAAAElFTkSuQmCC"></div><div class="tx"><b>摩格</b> <span class="rk SR">SR</span> <span class="ro">坦・前排</span><br><span class="k">招式</span>巨掌：全場 120% 並暈 1.5 秒，之後 3 秒怪只打他（每 11 秒）<br><span class="k">被動</span>巨軀：生命 +20%，但出手慢 15%</div></div><div class="ch SR"><div class="pic"><img alt="" style="width:48px;height:69px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAXCAYAAAAC9s/ZAAAAAXNSR0IArs4c6QAAAP1JREFUOI3tk71qAkEUhb+IkMD29l7ZQrSS1Ua2DwRs0wVil2cIVj7Igp0PIFgKYmVIpZVkHyBgKZJCJtUMOz9KJIUgHhiGOXPvmcPMGbjhCnB3alNEVHGd57lXXz7VPLhv0o2/DfcIyhUpuU166ObFpgJgZteVJQCQRglplDArPwAw/FmZOY0Sz6llR0TUtFmhNp4A8PX8ZBXXxhPiRtu6C8/BuQheYr/zBsB7NcwX8W8HHkREHfZbM7J6T2X1njrst8p9ATgSpFAhhIN0eQdeDgA266XhRq1XAF4+M+JG2xPyBHTa5rsP66QiXxQI5sAt0s5c3oP+SH/lAX4BYF2D8/3iOXgAAAAASUVORK5CYII="></div><div class="tx"><b>巴隆</b> <span class="rk SR">SR</span> <span class="ro">鬥・前排</span><br><span class="k">招式</span>衝撞：衝過整排，每隻 200% 並擊退（每 8 秒）<br><span class="k">被動</span>反擊：被打時有 25% 機率立刻回打一下</div></div><div class="ch SR"><div class="pic"><img alt="" style="width:48px;height:69px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAXCAYAAAAC9s/ZAAAAAXNSR0IArs4c6QAAASlJREFUOI3FUktKxEAQfUlEDIx4gEGEhll0YMCF6+AV5gDZz0XmDu5zAK8gWWchDOiuQcUD+AFRCHEh1XZVV3pmN29TqeqqV68qBRwamRY0xoz07ZxTcwj51IPdLDBfLRnZ3gpIhd0s8N6f4PV2O6kkCoYdzy4uAQBvT/f+XRIxxxgztnUBW5V4fPhSlTXdwEhyrRiAam1Voq0LpjLftzPBViX69cyTHGkJVzef3u8reGL5xkaYQlggi1UFANCvZ76jjEuySAHtoOkGlhj6oZLkCJQobVsXnMA5lzXdwGSTXGnbumC3oB4SwDcfWnlIEUFqJEJIEP2F6+w0WXw3fjA/Ilie/6QJnrm/85B2IVKwfTn+6ySk/o/2nSag4nBRtFwZB5QRtKRU/BfkZZweTGi4NwAAAABJRU5ErkJggg=="></div><div class="tx"><b>南瓜傑克</b> <span class="rk SR">SR</span> <span class="ro">鬥・前排</span><br><span class="k">招式</span>收割：單體 250%；目標生命低於 30% 時變 600%（每 8 秒）<br><span class="k">被動</span>嗜血：打倒怪回復 8% 生命</div></div><div class="ch SR"><div class="pic"><img alt="" style="width:48px;height:48px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAATBJREFUOI3NkbFKw1AUhr9I6CA3JItDwYDcKUs26xboE7gmj1Bo30RHA10c3OrqExS7aadmqKOYgGuDRTEKcUjvrYbaqJP/dM/PuT/fOQf+jaSUpZSy/G2fqYq7y316UQ4NIV3DYjiy8UJKABNgOhAsJwt8943TY7GV4OKqYDlZMB0IDs+WVcB89kKn3yaJc+az560BSbqLCGxu40c0AaAJmuS7FYHSjnqIwCFJW40BSdpCBI6uvyW4uTd1oO8WHB28byQwATr9dpUe5/RP9gA4j3KGIxuAXvTVF4FNJ3DgOqtG8MJsRVDghRlemGkqJeUrAtVjSCnLrmExLp+A6s6ArpXqvvpjqrlILT0joGuluu+7BeOH1Q6StLVuqH+oSfnVgl/XV/jJCTfJ/DzXX/QB5DmIOsPZ07UAAAAASUVORK5CYII="></div><div class="tx"><b>咬咬</b> <span class="rk SR">SR</span> <span class="ro">鬥・前排</span><br><span class="k">招式</span>吞下去：單體 300%，打倒的話那隻的金幣 ×3（每 9 秒）<br><span class="k">被動</span>藏寶：全隊打怪金幣 +15%</div></div><div class="ch SR"><div class="pic"><img alt="" style="width:48px;height:84px;filter:hue-rotate(300deg) saturate(1.25)" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAcCAYAAABoMT8aAAAAAXNSR0IArs4c6QAAARxJREFUOI1jYBgFo2AUMDAwMDBiE1RSUvqPS8O9e/dQ9LBg03wmhwdDI4+tAAMDAwODRjjDf2SDGLFphinGBzTCnzDcu3ePkYlUzV8Of0Dhs8A079ARY3hzgIHhzYFfDCIO3xj4bEtxGNHNwGZ6iBEWTkzYlPDZljJEndVkiDqriSIedVaTwWTKFwYGBkQYYDWAFAAPROQwYGJIxalBLbweJSqxuuAfw2zSXIAc98ix4LxCkIGBgYFhf0QIg+OKNQwMDAwMG6XvM5hM+YJIB9g0B97hZFiv8p0h8A4nho2Lnz9nYGBggBvCiC3Zaraq4nTy9erbcPa9e/cYMVIiIc3oeQElJeLTjAvAA1E6UJcoDU/XX0ZxBQuyBDkAAKYYacvBHKyGAAAAAElFTkSuQmCC"></div><div class="tx"><b>黛安</b> <span class="rk SR">SR</span> <span class="ro">射・後排</span> <span class="re">換色</span><br><span class="k">招式</span>連珠箭：對單體連射 5 箭，各 90%（每 7 秒）<br><span class="k">被動</span>獵魔：對魔王傷害 +25%</div></div><div class="ch SR"><div class="pic"><img alt="" style="width:48px;height:84px;filter:hue-rotate(200deg) saturate(1.25)" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAcCAYAAABoMT8aAAAAAXNSR0IArs4c6QAAAWRJREFUOI3tlL9Kw1AUxr+UDkIDcQlIlAoXlGRwkXYUfIVMgT5Ap8xdHMTBpRanTn2DuuQNXLoUmoLQRRwuFGwWF1PSUeJQ7iXn5sYqOPZbkvPn+yU55xJgr73+QYaaYIzlu0ycc+mrq+Y4NEmzeXVYArgBcgGRpKJZZypD3sE5N+q6Yjb53F7drswd2U+y1hpmeB2fwA2QkzcAgDg0pdGxLQlIPlIAwHX4CM65wRjLOedGTZjfxnfyqY5tEbOAFXNiBjURnAe3EBAA6Mw9dOYegaixBKhP+osIYD15kPeD5hSD5pQ0q7EEFFcohlU1hzg0yWGTa2wNMwCAdfpMTLO+T2LRJ0SOMmMs9+7PSEMyamDW99HuRQCAdPlSfZR1crobtHsRnO5mC7ih9dIWqiDJqKGt/QrwE6T0Cev4oBJiXn4hXe4ACK2iBYmP/QttnxawihZk0mLvar4kxliu+yNV5QHgG/6nhf2i4yAhAAAAAElFTkSuQmCC"></div><div class="tx"><b>夜刃</b> <span class="rk SR">SR</span> <span class="ro">射・後排</span> <span class="re">換色</span><br><span class="k">招式</span>背刺：瞬間出現在怪的後方，350%，必定爆擊（每 8 秒）<br><span class="k">被動</span>致命：爆擊率 +15%</div></div><div class="ch SR"><div class="pic"><img alt="" style="width:48px;height:84px;filter:hue-rotate(140deg) saturate(1.25)" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAcCAYAAABoMT8aAAAAAXNSR0IArs4c6QAAASRJREFUOI1jYBgFo4DaQElJ6b+SktJ/UvQwoQuYm8xmIMUQFmyC5iazGRgYUlEMuXfvHiM2tRiCSkpK/yEGIMBfJ36GM11hWA1C4aBr/uvEj2Hjma4wFENwugBdM/O+j3D2yTOpcENIdgG6S+AGkBp9WIGSktL/y/tX/v/7/e3/rgC7/3+/v/3/9/vb/1sbwuEYJgazEGs0woCqtikDAwMDw+Q4UwwxWBhgJCRSAU4DipevZ8jQk2HI0JNBEc/Qk2G4ffU0A1FeKF6+HkPMA58L7t27x+ifXMkQE3+B4dqJPQQcj8UAGPjrxM/QfFMZpyGq2qbEBSI+Q/C6AN0QfAAlEOFJGSndMzAwMDDEI5joLsLIC9hs2Ti3nUHLwoWBgQEzIQEAbXSCmF5y2uoAAAAASUVORK5CYII="></div><div class="tx"><b>伊格</b> <span class="rk SR">SR</span> <span class="ro">法・後排</span> <span class="re">換色</span><br><span class="k">招式</span>流星雨：3 顆隕石，各打全場 130%（每 11 秒）<br><span class="k">被動</span>餘燼：他的範圍傷害留下燃燒，每秒 15%，持續 3 秒</div></div><div class="ch SR"><div class="pic"><img alt="" style="width:48px;height:84px;filter:hue-rotate(60deg) saturate(1.25)" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAcCAYAAABoMT8aAAAAAXNSR0IArs4c6QAAAU5JREFUOI3tU7FKxEAQfZvYXJXiGm0X0pjmioTrU9naHByIVmchWMnpJ4gHFiKKeFhEDgQbsdLKXpJChLM5WBt/wA8IsQg77m52lfT3mt3M5r15O7MDLLGEAs55xTmv2vI89aMfT9FWZMUM9OMpgJEmIoRgLgHtgHNe1QK/KNMAxWTgFKKASS7ToJGtmAwaIlYHJtl/+ab9azHSRFo5sDlhkuz8+w8IIRh14fHmmA6ezi5wcPcAAHg+2aP4xtElACCMEt2BdLGY5wCA0+Emrt6/AADn2wkJ7N/mlFnGPBu5DZwOJKLemkYwXWhPWULe3yRLNNqoZlextfNWr+vXmH3sAgBmWU8romcjD7NPAPVbKNMA2eqY9gCwmOfUek8IwfxOl4VRXW25ShETYZTA73RZo43yKvHhvZUI2GeBivgf2QUqojnGLliHqe0sqAI/d+6XeixU+1wAAAAASUVORK5CYII="></div><div class="tx"><b>冰后</b> <span class="rk SR">SR</span> <span class="ro">法・後排</span> <span class="re">換色</span><br><span class="k">招式</span>暴風雪：全場 180%，凍結 2 秒（每 12 秒）<br><span class="k">被動</span>寒流：全隊對被凍結的怪傷害 +20%</div></div><div class="ch SR"><div class="pic"><img alt="" style="width:48px;height:84px;filter:hue-rotate(230deg) saturate(1.25)" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAcCAYAAABoMT8aAAAAAXNSR0IArs4c6QAAAQ1JREFUOI3tlLFKA0EQhr8NvoXCkYEDIZWFnWWSUmztgz6BhU9gcU8QSZ/GQkKqxNLeNtWAEJ/jrEZ272Y3gtjlb3Zvbvebf2eHhaOOgmATEWm9BaoavHgCEJF2c34LwOnVWbJgtGiKkGCbp7slAB6oBBmoapjulqhqsDnA1/u+5Dw9gimugzkxYKzYTQ9ws35xMzXDCoB6dJkATnLWPp63yffYcaqqIQsAuLib9GJvT7MfJwCDEiB2YuP4cZH8Pwg4pP8HWB1stBqYikXs3gRAvZr/DuDdQDOsqFfzch94WU0PDrQH8DLHDl47sT/fQvYIn51iVdf3STtnAbY5LpT1fjfek4i03tOWiwN8A6ElaFryn+H/AAAAAElFTkSuQmCC"></div><div class="tx"><b>艾琳</b> <span class="rk SR">SR</span> <span class="ro">輔・後排</span> <span class="re">換色</span><br><span class="k">招式</span>復甦：讓一位倒下的隊友以 40% 生命回到場上（每趟一次）；沒人倒下時全隊回 10%<br><span class="k">被動</span>聖光：全隊受到的治療 +30%</div></div><div class="ch SR"><div class="pic"><img alt="" style="width:48px;height:84px;filter:hue-rotate(250deg) saturate(1.25)" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAcCAYAAABoMT8aAAAAAXNSR0IArs4c6QAAASBJREFUOI1jYBgFo4BaQElJ6T8xYtgAE6WGsMAY0oG6DAzrGf4zMDAw3Lt3jxGXGE4D4BoYGOCavpxjZuCXN4C4hoEBwzX37t1jhJuqpKT0X7NVlZCLUcD16tuIMCAX4DTgevVthuvVt1H46PJ4DUAH8PBB47NgU4yq4QcDAwMDA5/JDxR5PpMfDE/XI7ng3r17jMjO5DP5gaEJG8DpAmTw6QwHw5dzzHD+x4cXSDNgmk8UA4MPhO2fXImSqAgGYodEEl55vHmBGMAI0wxLhX+nfMar4dbzFyhegIcBLAZCrYwJGoAMmBgYIFEIM/WK9yeGK96fGFYfOwtXtPrYWbg4OsAaC9erbzPcu3ePcTVaDoSJ43SekpLSf1wFC65ABgBVCXMLo3HGTQAAAABJRU5ErkJggg=="></div><div class="tx"><b>金鱗</b> <span class="rk SR">SR</span> <span class="ro">輔・後排</span> <span class="re">換色</span><br><span class="k">招式</span>鼓舞：全隊出手速度 +25%，持續 5 秒（每 12 秒）<br><span class="k">被動</span>好運：全隊爆擊率 +5%</div></div><h3>R（14 位）</h3><div class="ch R"><div class="pic"><img alt="" style="width:48px;height:84px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAcCAYAAABoMT8aAAAAAXNSR0IArs4c6QAAAUlJREFUOI1jYBgFwwAwEqtQSUnpPzL/3r17jAwMDAwsxGrcoSMGF/O48grOxmkANo3YAIYBxGrEaoCSktJ/YjXCABOy5kM+ggQ1eFx5BQ9AFAPIBRQbgJIOYN749oCVgYGBgeGlvQVWTfFTNxFOBy/tLRhEJXixym1rjmbwql36H8UA9JQmKsHLwLRyN06n79ARY/C48grVBduaoxm+MDAwMD2AaPwX7srgVbsULgcDMLF79+4xYg3Ef+GueG1HBhiBuENHjOFfuCtc7PWLz3AvIYvBAhKrC5BtF5XgxQhMZD5GLHAp/Gb49oAVwwvIrkKWwzBgunQiQybDfHhawKYJRRyb4HTpRIaF1jFYNcBcidMFfy4fZGBgYGBYfewsw3KoGHoms9vyHn9KXH3sLEqOs9ui9D/UyhhDHAMoKSn9R0+R+MQZGBgYAIoYebjQTLSRAAAAAElFTkSuQmCC"></div><div class="tx"><b>小燁</b> <span class="rk R">R</span> <span class="ro">鬥・前排</span><br><span class="k">招式</span>旋風斬：全場 150%（每 7 秒）<br><span class="k">被動</span>主角：開局就有，不在卡池；每打倒一隻魔王升一星</div></div><div class="ch R"><div class="pic"><img alt="" style="width:48px;height:84px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAcCAYAAABoMT8aAAAAAXNSR0IArs4c6QAAAQ1JREFUOI3tlLFKA0EQhr8NvoXCkYEDIZWFnWWSUmztgz6BhU9gcU8QSZ/GQkKqxNLeNtWAEJ/jrEZ272Y3gtjlb3Zvbvebf2eHhaOOgmATEWm9BaoavHgCEJF2c34LwOnVWbJgtGiKkGCbp7slAB6oBBmoapjulqhqsDnA1/u+5Dw9gimugzkxYKzYTQ9ws35xMzXDCoB6dJkATnLWPp63yffYcaqqIQsAuLib9GJvT7MfJwCDEiB2YuP4cZH8Pwg4pP8HWB1stBqYikXs3gRAvZr/DuDdQDOsqFfzch94WU0PDrQH8DLHDl47sT/fQvYIn51iVdf3STtnAbY5LpT1fjfek4i03tOWiwN8A6ElaFryn+H/AAAAAElFTkSuQmCC"></div><div class="tx"><b>朵拉</b> <span class="rk R">R</span> <span class="ro">坦・前排</span><br><span class="k">招式</span>盾擊：160%，全場暈 1.6 秒（每 9 秒）<br><span class="k">被動</span>護衛：全隊受到的範圍傷害 -10%</div></div><div class="ch R"><div class="pic"><img alt="" style="width:48px;height:84px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAcCAYAAABoMT8aAAAAAXNSR0IArs4c6QAAARxJREFUOI1jYBgFo2AUMDAwMDBiE1RSUvqPS8O9e/dQ9LBg03wmhwdDI4+tAAMDAwODRjjDf2SDGLFphinGBzTCnzDcu3ePkYlUzV8Of0Dhs8A079ARY3hzgIHhzYFfDCIO3xj4bEtxGNHNwGZ6iBEWTkzYlPDZljJEndVkiDqriSIedVaTwWTKFwYGBkQYYDWAFAAPROQwYGJIxalBLbweJSqxuuAfw2zSXIAc98ix4LxCkIGBgYFhf0QIg+OKNQwMDAwMG6XvM5hM+YJIB9g0B97hZFiv8p0h8A4nho2Lnz9nYGBggBvCiC3Zaraq4nTy9erbcPa9e/cYMVIiIc3oeQElJeLTjAvAA1E6UJcoDU/XX0ZxBQuyBDkAAKYYacvBHKyGAAAAAElFTkSuQmCC"></div><div class="tx"><b>貝拉</b> <span class="rk R">R</span> <span class="ro">射・後排</span><br><span class="k">招式</span>箭雨：6 支箭各 50%，閃不掉（每 7 秒）<br><span class="k">被動</span>靈巧：出手速度 +10%</div></div><div class="ch R"><div class="pic"><img alt="" style="width:48px;height:84px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAcCAYAAABoMT8aAAAAAXNSR0IArs4c6QAAASRJREFUOI1jYBgFo4DaQElJ6b+SktJ/UvQwoQuYm8xmIMUQFmyC5iazGRgYUlEMuXfvHiM2tRiCSkpK/yEGIMBfJ36GM11hWA1C4aBr/uvEj2Hjma4wFENwugBdM/O+j3D2yTOpcENIdgG6S+AGkBp9WIGSktL/y/tX/v/7/e3/rgC7/3+/v/3/9/vb/1sbwuEYJgazEGs0woCqtikDAwMDw+Q4UwwxWBhgJCRSAU4DipevZ8jQk2HI0JNBEc/Qk2G4ffU0A1FeKF6+HkPMA58L7t27x+ifXMkQE3+B4dqJPQQcj8UAGPjrxM/QfFMZpyGq2qbEBSI+Q/C6AN0QfAAlEOFJGSndMzAwMDDEI5joLsLIC9hs2Ti3nUHLwoWBgQEzIQEAbXSCmF5y2uoAAAAASUVORK5CYII="></div><div class="tx"><b>雷恩</b> <span class="rk R">R</span> <span class="ro">法・後排</span><br><span class="k">招式</span>隕石術：全場 220%（每 10 秒）<br><span class="k">被動</span>博學：全隊經驗 +15%</div></div><div class="ch R"><div class="pic"><img alt="" style="width:48px;height:84px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAcCAYAAABoMT8aAAAAAXNSR0IArs4c6QAAATlJREFUOI3tU7FKA0EQfSeWJ6QRLKymOGIbbI/0QmyvuMIf8BfEYn9BaysLW4Wr0lxSBey0kBQrSApRCIJprNZCZ7N7O0uOpBNfdfdu3pvZd7PAP/4AkraFRGTcd611AgDbbYVPN/uW6xYz+xw1kIQSAoO2QtGAiExbIWPLFd+fpisF3WJmA/QM1sXGBt4e8DHSvAMAmIx6oujk8nb1HkxGPezu7YjfKlXi6OzaAI0Q3SIWU1aDstozoKy2v9mboFIl3gCkWAp46yqFgNNaJ2KIetoPusYQhFip0it4f/30jsQcBxmu8m9nPe0HQobLBQaL8QfSvBMcgQ3dJqLBfDgAcGd3QRK5EEOcDwd4Oc9FAU8ZnWD8/AAAUF+PQPHDNS/Z4cXCu1DLMYnM1cGxaS5VjBcNpKIYDwDfyJN2SkSqxV0AAAAASUVORK5CYII="></div><div class="tx"><b>瑪爾塔</b> <span class="rk R">R</span> <span class="ro">坦・前排</span><br><span class="k">招式</span>大地踏：近身 120% 並暈 2 秒（每 8 秒）<br><span class="k">被動</span>鐵皮：每下受到的傷害固定少一截</div></div><div class="ch R"><div class="pic"><img alt="" style="width:48px;height:48px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAANJJREFUOI1jZMABlJSU/sPY9+7dY4Tx7927x4isjgmX5tIdsgylO2QZNFtVGZSUlP5vnNuO1SKsBsDAlrMcDNerbzPg0szAwMDAgsvp3R6PGRgYGPBqxmoAAwMDQ0d2BIOmkT5ejTCA0wv+yZUM/smVKHySDCAW4DRAOlCXQTpQF4VPXxcQCxixCSopKf3vyI5AEauYugIjFTIw4IhGGECNyhVY1eD0ArLm6+cu4rQEw0n40r1/ciWGN7B64fq5iwwVU1GdjB4meF0AY8NswyYGAwCC5UFv/V92LQAAAABJRU5ErkJggg=="></div><div class="tx"><b>老腐</b> <span class="rk R">R</span> <span class="ro">坦・前排</span><br><span class="k">招式</span>再生：回復自己 25% 生命（每 10 秒）<br><span class="k">被動</span>爛命一條：每秒回復 0.4% 生命</div></div><div class="ch R"><div class="pic"><img alt="" style="width:48px;height:69px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAXCAYAAAAC9s/ZAAAAAXNSR0IArs4c6QAAAMNJREFUOI1jYBgFwwAwogsoKSn9J0bjvXv3GBkYGBhYsEnyyxsw8Bj9xan56frLcDYTMbbhA7Q14Ms5ZoYv55gxxIg24OPDCwwfH17AECPKAHSb0AEstnAacGbbbAZ+eQMGfnkDFHF+eQOG21dPE3YBzBD06DyzbTYKH2tCIiYd4E1Iho/uMjA8wu2yp0hsrAboyv7CrZuBgeEAkuEUJySsLljEqMnAwIAZ54gYQYhjNQCmGRZQDAyIeEcXx+oFdEX4xAE1w01Bc61HaQAAAABJRU5ErkJggg=="></div><div class="tx"><b>戈洛</b> <span class="rk R">R</span> <span class="ro">鬥・前排</span><br><span class="k">招式</span>狂斬：單體 280%（每 7 秒）<br><span class="k">被動</span>背水：生命低於一半時攻擊 +25%</div></div><div class="ch R"><div class="pic"><img alt="" style="width:48px;height:84px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAcCAYAAABoMT8aAAAAAXNSR0IArs4c6QAAASBJREFUOI1jYBgFo4BaQElJ6T8xYtgAE6WGsMAY0oG6DAzrGf4zMDAw3Lt3jxGXGE4D4BoYGOCavpxjZuCXN4C4hoEBwzX37t1jhJuqpKT0X7NVlZCLUcD16tuIMCAX4DTgevVthuvVt1H46PJ4DUAH8PBB47NgU4yq4QcDAwMDA5/JDxR5PpMfDE/XI7ng3r17jMjO5DP5gaEJG8DpAmTw6QwHw5dzzHD+x4cXSDNgmk8UA4MPhO2fXImSqAgGYodEEl55vHmBGMAI0wxLhX+nfMar4dbzFyhegIcBLAZCrYwJGoAMmBgYIFEIM/WK9yeGK96fGFYfOwtXtPrYWbg4OsAaC9erbzPcu3ePcTVaDoSJ43SekpLSf1wFC65ABgBVCXMLo3HGTQAAAABJRU5ErkJggg=="></div><div class="tx"><b>札克</b> <span class="rk R">R</span> <span class="ro">鬥・前排</span><br><span class="k">招式</span>突刺：貫穿一直線，每隻 170%（每 7 秒）<br><span class="k">被動</span>先手：對每隻怪的第一下 +50%</div></div><div class="ch R"><div class="pic"><img alt="" style="width:48px;height:84px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAcCAYAAABoMT8aAAAAAXNSR0IArs4c6QAAAWRJREFUOI3tlL9Kw1AUxr+UDkIDcQlIlAoXlGRwkXYUfIVMgT5Ap8xdHMTBpRanTn2DuuQNXLoUmoLQRRwuFGwWF1PSUeJQ7iXn5sYqOPZbkvPn+yU55xJgr73+QYaaYIzlu0ycc+mrq+Y4NEmzeXVYArgBcgGRpKJZZypD3sE5N+q6Yjb53F7drswd2U+y1hpmeB2fwA2QkzcAgDg0pdGxLQlIPlIAwHX4CM65wRjLOedGTZjfxnfyqY5tEbOAFXNiBjURnAe3EBAA6Mw9dOYegaixBKhP+osIYD15kPeD5hSD5pQ0q7EEFFcohlU1hzg0yWGTa2wNMwCAdfpMTLO+T2LRJ0SOMmMs9+7PSEMyamDW99HuRQCAdPlSfZR1crobtHsRnO5mC7ih9dIWqiDJqKGt/QrwE6T0Cev4oBJiXn4hXe4ACK2iBYmP/QttnxawihZk0mLvar4kxliu+yNV5QHgG/6nhf2i4yAhAAAAAElFTkSuQmCC"></div><div class="tx"><b>里歐</b> <span class="rk R">R</span> <span class="ro">射・後排</span><br><span class="k">招式</span>穿雲箭：單體 320%，必中（每 8 秒）<br><span class="k">被動</span>鷹眼：無視怪物的閃避</div></div><div class="ch R"><div class="pic"><img alt="" style="width:48px;height:69px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAXCAYAAAAC9s/ZAAAAAXNSR0IArs4c6QAAAPZJREFUOI1jYBgFwwAwogsoKSn9J0bjvXv3GBkYGBhYsEnyyxsw8Bj9xan56frLcDZWA7ApRAdKSkr/7927x4jXAAYGBobbV09jFVfVNsV0Acz/Hx9eYPj4EFMxzDAYH8MABgYGhlw5djh78qOfhByIaQA2TRvntmPw/ZMrGRgYcEQjLBaQA/H21dMoXlHVNmW4d+8eI14DYABXbOCNhS/nmOFsfnkDFLmPDy/gT0iGj+7iMpeBgYGB4QASG6sBurK/8BvwCMFmwquSCIDVBZcfs0Fs+v8ZRdyBkRfKQkQ1zkA88P8zPKAYGBCpFF0cqxfQFeETBwDTl2SA4iHvUgAAAABJRU5ErkJggg=="></div><div class="tx"><b>毒牙</b> <span class="rk R">R</span> <span class="ro">射・後排</span><br><span class="k">招式</span>毒鏢：100% 並中毒，每秒 30%，持續 5 秒（每 6 秒）<br><span class="k">被動</span>淬毒：普通攻擊有 20% 機率讓目標中毒</div></div><div class="ch R"><div class="pic"><img alt="" style="width:48px;height:84px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAcCAYAAABoMT8aAAAAAXNSR0IArs4c6QAAAU5JREFUOI3tU7FKxEAQfZvYXJXiGm0X0pjmioTrU9naHByIVmchWMnpJ4gHFiKKeFhEDgQbsdLKXpJChLM5WBt/wA8IsQg77m52lfT3mt3M5r15O7MDLLGEAs55xTmv2vI89aMfT9FWZMUM9OMpgJEmIoRgLgHtgHNe1QK/KNMAxWTgFKKASS7ToJGtmAwaIlYHJtl/+ab9azHSRFo5sDlhkuz8+w8IIRh14fHmmA6ezi5wcPcAAHg+2aP4xtElACCMEt2BdLGY5wCA0+Emrt6/AADn2wkJ7N/mlFnGPBu5DZwOJKLemkYwXWhPWULe3yRLNNqoZlextfNWr+vXmH3sAgBmWU8romcjD7NPAPVbKNMA2eqY9gCwmOfUek8IwfxOl4VRXW25ShETYZTA73RZo43yKvHhvZUI2GeBivgf2QUqojnGLliHqe0sqAI/d+6XeixU+1wAAAAASUVORK5CYII="></div><div class="tx"><b>薇拉</b> <span class="rk R">R</span> <span class="ro">法・後排</span><br><span class="k">招式</span>冰錐：全場 150%，凍結 1 秒（每 10 秒）<br><span class="k">被動</span>碎冰：對被暈或被凍的怪傷害 +25%</div></div><div class="ch R"><div class="pic"><img alt="" style="width:48px;height:69px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAXCAYAAAAC9s/ZAAAAAXNSR0IArs4c6QAAANZJREFUOI1jYBgF1AdKSkr/yZZXUlL6//f72/+4FGGTZ8Km8PbV0xg2KSkp/b999TSGWhaynYvLAFVtUwYGBgaGHTpiGIphcsgAwwu17DpYNSMbeu/ePUacBpAKcBqgvHIrg/LKrRhiRBtALMAZC0lmmQwMDAwM1YqYYjiBkpLSf+TEgotG1sOIzRB8liDHAFYD8BmCrpkqLkCJBeT0jov++/0t7jBQUlL6X8uuw2Ct+gqnCzyuvEJxBdZoPHpbjKH55xUUsVp2HSgL1XAMF8DY6H7FJQcAQVlweIojmdEAAAAASUVORK5CYII="></div><div class="tx"><b>小焰</b> <span class="rk R">R</span> <span class="ro">法・後排</span><br><span class="k">招式</span>烈焰柱：最密集處 260%，周圍 130%（每 9 秒）<br><span class="k">被動</span>引爆：他打倒的怪會爆炸，周圍受 40%</div></div><div class="ch R"><div class="pic"><img alt="" style="width:48px;height:69px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAXCAYAAAAC9s/ZAAAAAXNSR0IArs4c6QAAAPFJREFUOI1jYBgFo4CBgRFdQElJ6T8xGu/du8fIwMDAwIJNkl/egIHH6C+cP/02M5ydqfqX4en6y3A+E7FOzVT9i1Ucqwtg4Ms5iM2ZRn8Zpt9mZshU/QsXI8oFHx9eYPj48AKKC2B8ggag24QOYIGN04Az22Yz8MsbMPDLG6CI88sbMNy+epqwC2CGIMcGTAwZYE0H6NGIDp6uvwxPBxhASUnpf5KyPhz//f4Wg0ZObFijUVf2F1Y+ujgDAxEJaZKnDV4+VhdcfszGwMDAwHDg/2e42GRtUwYHRl4o7yd+A2CakQMK5m90caxeQFeETxwAyUNuuP8L1iAAAAAASUVORK5CYII="></div><div class="tx"><b>烏瑪</b> <span class="rk R">R</span> <span class="ro">輔・後排</span><br><span class="k">招式</span>戰吼：全隊攻擊 +20%，持續 5 秒（每 12 秒）<br><span class="k">被動</span>圖騰：全隊攻擊 +4%</div></div><div class="ch R"><div class="pic"><img alt="" style="width:48px;height:84px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAcCAYAAABoMT8aAAAAAXNSR0IArs4c6QAAAR1JREFUOI3tk6FOA0EQhv8ll1wfgRpoJmlq8BX1DYp7CMQp8ORa1WBqSLYP0HeoRGHrIKk5MwmVVeA4tRj2ers7t20TZH91M7Pz5d+5WeCss/5Byn4QkfGLzKz8nK+kGUzTGwDAqL8DANwC5hDEKRKRCSCbXdRNcAUL8DWrNkGOmZUDGDw/xtwGKguNi5M6BLUCykKjLLQT+/UowNf1XS7GiXRYaugM0zBeNRwws2ra7AzToElSq4OmftYVvj7Wdfz9+X4aQGc9IOsBALL7J2epDg5xftmN1muA9JiOUWKb7RZ2J0vnwMsxAGC/GOOr+OTftgLADoWIzGue18CHP9hiW6F+J95Gin+hLDSYWS3gzsXmW+0RkZGG2ZYHgF+ODWIhfIEBGQAAAABJRU5ErkJggg=="></div><div class="tx"><b>希絲</b> <span class="rk R">R</span> <span class="ro">輔・後排</span><br><span class="k">招式</span>治療之雨：全隊回復 8% 生命（每 12 秒）<br><span class="k">被動</span>淨化：全隊中毒傷害 -50%</div></div><h3>N（10 位）</h3><div class="ch N"><div class="pic"><img alt="" style="width:48px;height:48px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAL9JREFUOI3VUTEOhCAQHI2dydUQKyloaWx9Mf+ws7C1gOaI3iu84rJGFriY624assPOsDsAf4+KE0qp45vAORdpGi4e2wHClD0scFxN6lLj4gMWHxKOo2iwbjvWbU+42wZ3UTTQUkBLkXBFA0r/9XgC+Ixr+g52mgEAdpph+g5aiuinmquYhAQSExYfznul1OGcq7Ir8LAo/VyI1fV1LUXUxOscagAY2yEiKSzTd1HNz3MCbkBBkkEJdprjFX7BG9R0UiCGVMakAAAAAElFTkSuQmCC"></div><div class="tx"><b>阿土</b> <span class="rk N">N</span> <span class="ro">坦・前排</span><br><span class="k">招式</span>泥牆：3 秒內自己受傷 -50%（每 9 秒）<br><span class="k">被動</span>厚皮：生命 +8%</div></div><div class="ch N"><div class="pic"><img alt="" style="width:48px;height:48px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAKVJREFUOI1jYBhowIjMUVJS+k+Mpnv37sH1saBLbpzbzqBl4YJTs6q2KQqfiRgb8QGcBqhqm2LYhs6nrQs2zm1n2Di3HcVmGB8ZYAQiDCAH5O2rp5HEKolzAbEAbzqAOdk/GdVW5HSAEygpKf3/+/3t/7/f3/7Hl8CwegGbBlyGYDgFphAWcDAAiwmCzldSUvp/ef/K/0pKSigYJka0C5BtwyYGAwCN1UUSyex6MQAAAABJRU5ErkJggg=="></div><div class="tx"><b>骨頭</b> <span class="rk N">N</span> <span class="ro">坦・前排</span><br><span class="k">招式</span>嘲諷：2 秒內所有怪只打他（每 9 秒）<br><span class="k">被動</span>散架重組：每趟第一次倒下時，以 25% 生命站起來</div></div><div class="ch N"><div class="pic"><img alt="" style="width:48px;height:48px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAIZJREFUOI1jYBgFAw8Y0QWUlJT+E9J07949uD4WbAr45Q0YeIz+YtX8dP1lFD4TIdsIAbwGPF1/GcVGdNvJdgFyOOE04EDLPAZ+eQMGfnkDuBi/vAHD7auniXfBmW2zUQLzzLbZGGqwRiPM1o8PL6DYDhNDjkasLkDWCFOMLIbXC9g04DMEAP+fN/QLCMIpAAAAAElFTkSuQmCC"></div><div class="tx"><b>小綠</b> <span class="rk N">N</span> <span class="ro">鬥・前排</span><br><span class="k">招式</span>亂砍：連砍 3 下，每下 60%（每 7 秒）<br><span class="k">被動</span>手腳不乾淨：他打倒的怪金幣 +15%</div></div><div class="ch N"><div class="pic"><img alt="" style="width:48px;height:48px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAIFJREFUOI1jYBgFAw8Y0QWUlJT+E9J07949uD4WbAo2zm3Hqdk/uRKFz0TINkIArwH+yZUoNqLbTnsXSAfqMkgH6qLw6eOC6+cuMlw/d5Hh6frLDE/XX2bwT65kuH7uIkOulDZxBlRMXQFnw+IcWQwZYCQkBgbUxAQzAJsYAwMDAwDYyShzeeOKLwAAAABJRU5ErkJggg=="></div><div class="tx"><b>阿呆</b> <span class="rk N">N</span> <span class="ro">鬥・前排</span><br><span class="k">招式</span>啃咬：150%，回復造成傷害的一半（每 7 秒）<br><span class="k">被動</span>不怕痛：生命低於 30% 時受傷 -20%</div></div><div class="ch N"><div class="pic"><img alt="" style="width:48px;height:48px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAKRJREFUOI1jYBgFeIGSktJ/JSWl//jEmPBptuU2ISjGgk0jMWJ4XbBDRwyDjy4GA4zYbMOlmIGBgcHjyiuGe/fuwfXhDAMGBgYG5ZVbGZRXbkXhowO8BhADMAIRGaTqODEwMDAwVGhzovCJNgCmEZl/4Mpnwga03pdjYGBgYDj89QxcDBH/r1DUYg0DZI2wEEcWQwYY0cjAgJpwYAZgE2NgYGAAAKxZNe5PtRflAAAAAElFTkSuQmCC"></div><div class="tx"><b>皮皮</b> <span class="rk N">N</span> <span class="ro">射・後排</span><br><span class="k">招式</span>小火球：單體 200%（每 6 秒）<br><span class="k">被動</span>急性子：出手速度 +6%</div></div><div class="ch N"><div class="pic"><img alt="" style="width:48px;height:48px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAMZJREFUOI3VkjEOgkAQRR+GgsSYUEqk2oTCGEp7r+AxPIO1Z/BQ0hkbTaiIaEeo6LBxCbvMgq2/2pnZ+fv/7MDfwxsrKqVafc7z3LNjgNnUC4/bZTR2Eiil2jBOSTbbLmfHToK+VCmn5QP4rkvrUwI0RCQA1FkAQFWYxD4Wdt4CgLckTYBo4bmc/9guKOg3l+fAqFXFdZrgXr6+/iE6NCbBcahgYEE3Swjj1K3A/jo99SkYFlb7lDpzX5Zm0C2EtDwS+ksE8AETqzfVAm5nlwAAAABJRU5ErkJggg=="></div><div class="tx"><b>咕嚕</b> <span class="rk N">N</span> <span class="ro">射・後排</span><br><span class="k">招式</span>黏液彈：130%，目標出手變慢 30%，持續 4 秒（每 7 秒）<br><span class="k">被動</span>滑溜：閃避 +10%</div></div><div class="ch N"><div class="pic"><img alt="" style="width:48px;height:48px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAM9JREFUOI3VkjEOgyAYhR/EpL1EY+LCARx6BSYSl17BpAMX6OzE1ouYODS9hAfowuJBdKB/g+Bvu/Yt4AvfEx4Afy+RGlVVzXuA937FFClcmhaX64MNcBpzHCK5hcPYYBibzEtVZM5br9s9TJ6n3IvE7uBXsQGqs1CdzTw2gNo/ng8AwnZN3cPpCQDg9ART91CdXd2UjGECqSyCScPYfHogRqQB3HG2CvTeCxnD3Jm3YPqxBIDStJugqfvVdzoCgKDXF4uKpABOTk8hYHfVFy2lE0x4y76dgwAAAABJRU5ErkJggg=="></div><div class="tx"><b>沼沼</b> <span class="rk N">N</span> <span class="ro">法・後排</span><br><span class="k">招式</span>毒霧：全場每秒 25%，持續 4 秒（每 9 秒）<br><span class="k">被動</span>毒上加毒：對中毒的怪傷害 +10%</div></div><div class="ch N"><div class="pic"><img alt="" style="width:48px;height:48px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAJtJREFUOI1jZEADSkpK/9HFkMG9e/cYkfks2BTJ+6UzGKa5Yohv8AnBEGPCZxsxYBAbsMEnBMXP2PxPWxfcvnqa4fbV0yh8+rqAWMCITVBJSem/vF86itjDTTMxUiEDA46UCAPIqfHhpplY1eD0ArLm87N247QEw0lKSkr/A7aswap4g08IcZnp/KzdGE5GDxO8LoCxYbZhE4MBAIHtM7AKo3gcAAAAAElFTkSuQmCC"></div><div class="tx"><b>冰冰</b> <span class="rk N">N</span> <span class="ro">法・後排</span><br><span class="k">招式</span>寒氣：全場 110%，怪出手變慢 20%，持續 3 秒（每 9 秒）<br><span class="k">被動</span>冰涼：自己受到的範圍傷害 -20%</div></div><div class="ch N"><div class="pic"><img alt="" style="width:48px;height:48px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAANlJREFUOI3tkjEKwkAQRZ9iISjEJo2IxRaiiDdQ8AAWFkJCzmBtK/ZeJGBh4SEETSmIgVT2HiE2zrpJNhB7fzf7583Oh4G/ar80K6VSs06SpNao0ijNAPewB8DQewJQz4NKqTS+XYhvF+tQAUUNs8GEolcTgOu6DUB71rHGskYQ+BHurNDA2+pI9bwpsCiIRgTRKFObygzIw1VUiOBPJ8B3/X3//HEcXc/LNvCnE51N1HUduq6TqUs3MOFNawzAcbHS/vJ0KETQG+R/NkHxzDdR6Smb1ygDbG9vtoFL7Nt7JFcAAAAASUVORK5CYII="></div><div class="tx"><b>小翼</b> <span class="rk N">N</span> <span class="ro">輔・後排</span><br><span class="k">招式</span>治癒：替血最少的隊友回復 12% 生命（每 10 秒）<br><span class="k">被動</span>祝福：全隊生命 +3%</div></div><div class="ch N"><div class="pic"><img alt="" style="width:48px;height:69px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAXCAYAAAAC9s/ZAAAAAXNSR0IArs4c6QAAANJJREFUOI3tkz0OgkAQhT+MBYkxoZRINQkFMZT2XsFjeAZrz+ChpDM2mlARsSRUdFgt4Wd3URobX7V5O/P2zc4M/PF7OKYLEanVOU1Tx8TNbOqP22WU0wqISO0FMeFma+VGHZig7GsF2nXaOIW5joxOIVDhEzZcmbgAFFk3dlIJRgERqXfOcpqASn6uFtMdTEFH4NvXodeFe/4CIGJJfnYHwUV2tQuAaiH4h2oocBw66JSgkk3wgljvoD9pamg+QVPCeh9TJvZg3R8M9nwM7UUCeAN3/zpAVEETLgAAAABJRU5ErkJggg=="></div><div class="tx"><b>黏黏</b> <span class="rk N">N</span> <span class="ro">輔・後排</span><br><span class="k">招式</span>黏液護膜：全隊得到 8% 生命的護盾，持續 5 秒（每 10 秒）<br><span class="k">被動</span>解毒：全隊中毒傷害 -25%</div></div>
+
+<h2 id="gacha">7. 抽卡與魔晶</h2>
+<table>
+<tr><th>稀有度</th><th>N</th><th>R</th><th>SR</th><th>SSR</th></tr>
+<tr><td>機率</td><td>60%</td><td>28%</td><td>10%</td><td>2%</td></tr>
+<tr><td>池中人數</td><td>10</td><td>13</td><td>11</td><td>5</td></tr>
+</table>
+<ul>
+<li><b>價格</b>：單抽 10 魔晶，十連 100 魔晶。十連保證至少一張 SR。</li>
+<li><b>保底</b>：連續 60 抽沒有 SSR，第 60 抽必出。保底次數顯示在畫面上。</li>
+<li><b>開局</b>：送小燁，再送一次十連，讓玩家一開始就能組出四人隊。這次十連保證前後排都有人。</li>
+<li><b>不花錢的收入</b>：魔晶收入整個重算。目標是第一章約 150 魔晶（15 抽），之後每小時約 6 抽。來源是首次打通樓層、魔王、任務、每打倒一定數量的怪。</li>
+<li><b>內購</b>：賣魔晶包。這一版先不接金流，只把價格表和「機率公告」頁做好。Apple 規定付費抽卡必須在購買前公開各稀有度機率，這頁上架前一定要有。</li>
+</ul>
+<p>抽卡畫面我會做演出：女神降下光柱，光的顏色代表稀有度，SSR 有專屬的鏡頭和音效。</p>
+
+<h3>現有的東西怎麼處理</h3>
+<ul>
+<li><b>22 個祝福</b>：大部分已經寫成上面的被動（嗜血、先手、鷹眼、淨化、背水、財運…）。帶代價的四個先不用。</li>
+<li><b>四個職業招式</b>：旋風斬、盾擊、箭雨、隕石術留給小燁、朵拉、貝拉、雷恩。</li>
+<li><b>裝備</b>：每人一把武器、一件防具，照舊用金幣買和強化。換武器的外觀照舊會變。</li>
+<li><b>介面</b>：「女神」變成召喚頁；「小隊」變成名冊，上面四格是上場的人，分前後排；角色頁顯示星數、招式、被動。</li>
+<li><b>存檔</b>：這是原型，舊存檔會重置。</li>
+</ul>
+
+<h2 id="risk">8. 風險，和我沒放進來的</h2>
+<ul>
+<li><b>工作量大</b>。40 個角色有大約 18 種不同的招式行為（範圍、單體、連擊、持續傷害、暈、緩、嘲諷、護盾、治療、增益、復活、召喚、衝刺、斬殺…），每種都要規則、特效和測試。我會分三批交：先 12 個角色把整套流程（抽、排隊伍、站位、升星）做通給你玩，再補到 25，最後 40。</li>
+<li><b>平衡一定會有第一版不準的地方</b>。上面的檢查能抓到數字問題，抓不到「這個角色玩起來無聊」，那要靠你玩。</li>
+<li><b>換色的 7 個角色</b>是品質最弱的一環，其中一個還是 SSR（芙蕾）。</li>
+<li><b>沒放進來：種族羈絆</b>（例如上場兩個亡靈有加成）。素材剛好分得出人類、亡靈、獸人、惡魔幾族，做起來會讓組隊更有深度。但它會讓平衡複雜一倍，我建議 40 個角色穩定之後再加。</li>
+<li><b>沒放進來：手動調整站位順序。</b>目前前後排由定位決定。之後如果想要更細（誰站最前面），可以再加。</li>
+</ul>
+
+<h2 id="ask">9. 要你決定的</h2>
+<div class="card q">
+<ol>
+<li><b>機率和保底</b>（60 / 28 / 10 / 2，60 抽保底）可以嗎？</li>
+<li><b>稀有度數值差只有 16%</b>，SSR 主要強在機制。你接受嗎？還是你希望 SSR 明顯壓過其他人？（後者對賣魔晶有利，對不花錢的玩家不利。）</li>
+<li><b>小燁當主角</b>，不在池裡，靠打魔王升星。可以嗎？</li>
+<li><b>分三批交</b>（12 → 25 → 40），第一批先讓你玩到整套流程。可以嗎？</li>
+<li>角色表裡有沒有你<b>想改名字、想換定位、或覺得不對</b>的？</li>
+</ol>
+</div>
+<p class="sub">你回覆之後我才動工。</p>
+</main>
+</body>
+</html>
